@@ -82,7 +82,7 @@ img{display:block}
 <div id="v1">
 <div class="wrap">
 <div class="hero"><h1>山野拾味</h1><p>药食同源 · 精选好材 · 顺丰到家</p></div>
-<div class="banner"><span>单件也发货</span><span>顺丰快递·按重计费</span><span>礼盒 ¥58 / ¥78</span></div>
+<div class="banner"><span>满4份起售</span><span>满500元包邮</span><span>礼盒 ¥58 / ¥78</span></div>
 <div class="sec">选购食材</div>
 <div id="list"></div>
 <div class="note">山野拾味 · 每一份都用心挑选 · 感谢你的信任</div>
@@ -102,7 +102,7 @@ img{display:block}
 </div>
 <div class="vhd">订单明细</div>
 <div class="ord" id="detail" style="margin-top:0"></div>
-<div class="note">运费为顺丰预估，按实际称重结算</div>
+<div class="note">满500元包邮（新疆西藏不参与）· 顺丰按重计费，以实际称重为准</div>
 </div>
 <div class="bar"><button id="back2" class="ghost" style="flex:0 0 32%">上一步</button><button id="topay" style="flex:1;margin-left:10px">去付款</button></div>
 </div>
@@ -160,6 +160,8 @@ function calc(){
  for(var i=0;i<P.length;i++){sub+=P[i].p*q[i];ct+=q[i];w+=(W[i]||0.5)*q[i]}
  var r=SF[v("fr2")];
  var ship=(!r||w===0)?0:r[0]+Math.ceil(Math.max(0,w-1)/0.5)*r[1];
+ var zp=v("fr2");
+ if(sub>=500&&zp!=="新疆"&&zp!=="西藏")ship=0;
  return {goods:sub,ship:ship,total:sub+ship,ct:ct,w:w}
 }
 function pack(){var r=document.getElementsByName("pk");return r[1].checked?"gift":"plain"}
@@ -195,7 +197,7 @@ function orderText(){
  return "【采购清单】订单号 "+no+"\n"
  +ln.join("\n")
  
- +"\n商品合计："+fmt(c.goods)+"　运费(顺丰·按重)："+(c.ship?fmt(c.ship)+"（"+v("fr2")+"，约"+c.w+"kg）":"待选省份")
+ +"\n商品合计："+fmt(c.goods)+"　运费(顺丰·按重)："+(c.ship?fmt(c.ship)+"（"+v("fr2")+"，约"+c.w+"kg）":(v("fr2")?"包邮（满500元）":"待选省份"))
  +"\n应付总额："+fmt(c.total)
  +"\n收货人："+v("fn")+"　电话："+v("fp")
  +"\n地址："+v("fr2")+" "+v("fa")
@@ -211,7 +213,7 @@ function validate(){
  return true
 }
 function showView(n){for(var i=1;i<=3;i++)document.getElementById("v"+i).style.display=(i===n?"block":"none");window.scrollTo(0,0)}
-function validateStep1(){if(calc().ct===0){toast("请先选购食材");return false}return true}
+function validateStep1(){var c=calc();if(c.ct===0){toast("请先选购食材");return false}if(c.ct<4){toast("满4份起售，还差"+(4-c.ct)+"份");return false}return true}
 function fillDetail(){
  var c=calc(),ln=[];
  for(var i=0;i<P.length;i++){if(q[i]>0)ln.push('<div class="dl"><span>'+P[i].n+" "+P[i].s+" ×"+q[i]+'</span><b>'+fmt(P[i].p*q[i])+"</b></div>")}
